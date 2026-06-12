@@ -1,0 +1,13 @@
+{
+  "RelayPrivateKey": "",
+  "RelayName":"",
+  "RelayDescription":"",
+  "AuthorizedAccounts":[
+    "npub19...",
+  ],
+  "ActionPath": "bash",
+  "ActionArguments": ["action.sh"],
+  "ActionOptions":[
+    ["Test", "flask"]
+  ]
+}
