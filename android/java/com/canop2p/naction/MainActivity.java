@@ -66,23 +66,9 @@ public class MainActivity extends Activity {
         });
 
         webView.addJavascriptInterface(new JsInterface(this), "AndroidBridge");
-
         webView.setWebViewClient(new LocalAssetWebViewClient(this));
 
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState);
-        } else {
-            webView.loadUrl("https://android_asset/index.html");
-        }        
-    }
-
-    @Override
-    protected void onResume() {
-        // 1. Always call the superclass method first
-        super.onResume(); 
-        if (webView != null) {
-            webView.invalidate();
-        }
+        webView.loadUrl("https://android_asset/index.html");
     }
 
     public class JsInterface {
