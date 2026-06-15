@@ -76,6 +76,15 @@ public class MainActivity extends Activity {
         }        
     }
 
+    @Override
+    protected void onResume() {
+        // 1. Always call the superclass method first
+        super.onResume(); 
+        if (webView != null) {
+            webView.invalidate();
+        }
+    }
+
     public class JsInterface {
         private MainActivity mContext;
 
@@ -96,7 +105,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void signEvent(String evt, String pubkey, String pkgName) {
           
-          Log.d("com.canop2p.naction:web", "signEvent " + evt + " " + pubkey + " " + pkgName);
+          //Log.d("com.canop2p.naction:web", "signEvent " + evt + " " + pubkey + " " + pkgName);
           
           Intent intent = new Intent(Intent.ACTION_VIEW);
           intent.setData(Uri.parse("nostrsigner:" + evt));
@@ -118,7 +127,7 @@ public class MainActivity extends Activity {
           if (resultCode == RESULT_OK && data != null) {
               String pubkey = data.getStringExtra("result");
               String pkgName = data.getStringExtra("package");
-              Log.d("com.canop2p.naction:web", pubkey + " " + pkgName);
+              //Log.d("com.canop2p.naction:web", pubkey + " " + pkgName);
 
               webView.evaluateJavascript("javascript:amberPublicKey('" + pubkey + "','" + pkgName + "')", null);
               
@@ -129,9 +138,9 @@ public class MainActivity extends Activity {
       if (requestCode == AMBER_SIGNEVENT_REQUEST_CODE) {
         Log.d("com.canop2p.naction:web", "got signevent request code");
           if (resultCode == RESULT_OK && data != null) {
-              Log.d("com.canop2p.naction:web", "is valid");
+              //Log.d("com.canop2p.naction:web", "is valid");
               String evt = data.getStringExtra("event");
-              Log.d("com.canop2p.naction:web", " - about to call amberSignedEvent in webview");
+              //Log.d("com.canop2p.naction:web", " - about to call amberSignedEvent in webview");
               
               webView.evaluateJavascript("javascript:amberSignedEvent('" + evt + "')", null);
           } else if (resultCode == RESULT_CANCELED) {
