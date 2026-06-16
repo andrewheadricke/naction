@@ -45,12 +45,11 @@ export default defineConfig({
     minify: true,
     rollupOptions: {
       output: {
-        inlineDynamicImports : false,
+        codeSplitting: false,
         entryFileNames: `assets/[name].js`,
         chunkFileNames: `assets/[name].js`,
         assetFileNames: `assets/[name].[ext]`,
-      },
-      external: ['net','stream','@serialport', 'child_process', 'events', 'util', 'fs', 'path', 'os'],
+      }
     },
   },
 })

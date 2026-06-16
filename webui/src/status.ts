@@ -19,9 +19,9 @@ export default {
         m("h2.font-medium text-lg text-gray-800","Connection status")
       ),
       m("div", 
-        m("div.inline-block me-2", m("strong", "Relay: "), AppState.myRelay.url),
+        m("div.inline-block me-2", m("strong", "Relay: "), AppState.myRelay!.url),
         (()=>{
-          if (AppState.myRelay.connected) {
+          if (AppState.myRelay!.connected) {
             return m("div.inline-block text-sm p-1 bg-green-50 text-green-500 border-1 border-green-500 rounded", "connected")
           } else {
             return m("div.inline-block text-sm p-1 bg-red-50 text-red-500 border-1 border-red-500 rounded", "disconnected")

@@ -2,7 +2,7 @@ import { NostrEvent, Relay, VerifiedEvent, nip42, nip19, getPublicKey, verifyEve
 import m from 'mithril'
 import { DecodedNpub } from "nostr-tools/nip19"
 
-let _myRelay: Relay
+let _myRelay: Relay | null
 let loginType: string | null // extension, amber, nsec
 let accountPrivateKey: Uint8Array
 let accountPublicKey: string
@@ -17,21 +17,17 @@ let waitingForOptions: boolean
 let fetchOptionsError: string = ""
 let pinCode: string
 let onNoticeCallbacks: Map<string ,(string)=>void> = new Map()
+let _currentPage = "home"
 
-
-
+// handle app coming out of background on android
 document.addEventListener('visibilitychange', (e) => {
-
   m.redraw()
-
-  // Your resume logic here
-  if (document.visibilityState == "visible" && _myRelay.connected == false) {
+  if (document.visibilityState == "visible" && _myRelay != null && _myRelay.connected == false) {
     _myRelay.connect()
     .then(()=>{
       m.redraw()
     })
   }
-
 })
 
 let init = function(){
@@ -54,7 +50,7 @@ let init = function(){
     signer = initAmberSigner()
     m.redraw()
 
-    _myRelay.connect()
+    _myRelay!.connect()
     .then(()=>{
       m.redraw()
     })
@@ -67,7 +63,9 @@ let init = function(){
         let pk = await globalThis.nostr.getPublicKey()
         accountNpub = nip19.npubEncode(pk)
         signer = globalThis.nostr
-        _myRelay.connect()
+        if (this.hasRelay()) {
+          _myRelay!.connect()
+        }
         m.redraw()
       })
     } else if (loginType == "amber") {
@@ -135,7 +133,7 @@ function setupRelay(relayUrl: string) {
     }
     let evt = nip42.makeAuthEvent(relay, challenge)
     let ve: VerifiedEvent = await signer.signEvent(evt)
-    console.log("on auth, signed event received", ve)
+    //console.log("on auth, signed event received", ve)
 
     let authCompleteTimer = setInterval(()=>{
       let tmpRelay: any = _myRelay as any
@@ -191,7 +189,7 @@ let setLoginType = async function(newLoginType: string, nsec?: string) {
     localStorage.setItem("loginType", loginType)
     signer = globalThis.nostr
 
-    _myRelay.connect()
+    _myRelay!.connect()
     .then(()=>{
       m.redraw()
     })
@@ -222,7 +220,7 @@ let setLoginType = async function(newLoginType: string, nsec?: string) {
         })
       }}
 
-      _myRelay.connect()
+      _myRelay!.connect()
       .then(()=>{
         m.redraw()
       })
@@ -239,7 +237,7 @@ let fetchOptionsFromRelay = async function() {
   actionOptions = []
   waitingForOptions = true
   let evt = await signer.signEvent({kind: 20001, created_at: Math.round(Date.now() / 1000), tags:[["getoptions"]], content:""})  
-  _myRelay.publish(evt)
+  _myRelay!.publish(evt)
   .catch((err)=>{
     fetchOptionsError = err.message
     console.log('caught error', err)
@@ -256,7 +254,36 @@ let onNotice = function(eventIdPrefix: string, cb: (string)=>void) {
 }
 
 let publishEvent = async function(evt: NostrEvent): Promise<string> {
-  return _myRelay.publish(evt)
+  return _myRelay!.publish(evt)
+}
+
+let setCurrentPage = function(page: string) {
+  if (page != "home" && page != "relays" && page != "account") {
+    throw 'unknown page'
+  }
+  _currentPage = page  
+}
+
+let removeRelay = function() {
+  _myRelay!.close()
+  _myRelay = null
+  localStorage.removeItem("relay")
+  actionOptions = []
+  fetchOptionsError = ""
+}
+
+let removeAccount = function() {
+  if (_myRelay != null) {
+    _myRelay!.close()
+  }
+  accountPrivateKey = null
+  loginType = null
+  accountPublicKey = null
+  accountNpub = null
+  localStorage.removeItem("loginType")
+  localStorage.removeItem("nsec")
+  actionOptions = []
+  fetchOptionsError = ""
 }
 
 export default {
@@ -267,10 +294,15 @@ export default {
   createOptionExecuteEvent,
   publishEvent,
   onNotice,
+  setCurrentPage,
+  removeRelay,
+  removeAccount,
   get actionOptions() { return actionOptions },
   hasRelay: () => _myRelay != null,
   hasLoginType: () => loginType != null,
   get myRelay() { return _myRelay },
   get npub() { return accountNpub },
-  getFetchOptionsError: () => { return fetchOptionsError }
+  get currentPage() { return _currentPage },
+  getFetchOptionsError: () => { return fetchOptionsError },
+  getLoginType: () => loginType
 }
